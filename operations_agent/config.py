@@ -1,0 +1,15 @@
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    groq_api_key: SecretStr = Field(..., min_length=1)
+    model: str = Field(default="openai/gpt-oss-120b")
+    max_quantity_per_item: int = Field(default=20, ge=1)
+    minimum_order_amount: float = Field(default=0, ge=0)
+
+
+def load_settings() -> Settings:
+    return Settings()
