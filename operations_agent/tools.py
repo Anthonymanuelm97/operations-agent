@@ -49,6 +49,12 @@ def register_order(config: Settings, customer: str, items: list[dict]) -> str:
             "distinct products."
         )
 
+    accumulated_quantities: dict[str, int] = {}
+    for item in order.items:
+        accumulated_quantities[item.product_id] = (
+            accumulated_quantities.get(item.product_id, 0) + item.quantity
+        )
+
     total = 0.0
     for item in order.items:
         product = CATALOG.get(item.product_id)
@@ -56,7 +62,7 @@ def register_order(config: Settings, customer: str, items: list[dict]) -> str:
             return _error(f"Unknown product: {item.product_id}.")
         if not product.available:
             return _error(f"Product is unavailable: {item.product_id}.")
-        if item.quantity > config.max_quantity_per_item:
+        if accumulated_quantities[item.product_id] > config.max_quantity_per_item:
             return _error(
                 f"Quantity for {item.product_id} exceeds the per-item limit "
                 f"of {config.max_quantity_per_item}."

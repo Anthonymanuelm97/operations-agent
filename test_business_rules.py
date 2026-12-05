@@ -76,5 +76,38 @@ assert place_order(
 print("Case 6 passed")
 
 
+# Accumulated quantity - Below the limit
+before = len(tools.ORDERS)
+assert place_order(
+    cfg(max_quantity_per_item=5),
+    ("cuaderno-a4", 2),
+    ("cuaderno-a4", 2)
+)["ok"] is True
+assert len(tools.ORDERS) == before + 1
+print("Accumulated quantity below the limit passed")
+
+
+# Accumulated quantity - Exactly at the limit
+before = len(tools.ORDERS)
+assert place_order(
+    cfg(max_quantity_per_item=5),
+    ("cuaderno-a4", 2),
+    ("cuaderno-a4", 3)
+)["ok"] is True
+assert len(tools.ORDERS) == before + 1
+print("Accumulated quantity at the limit passed")
+
+
+# Accumulated quantity - Above the limit
+before = len(tools.ORDERS)
+assert "error" in place_order(
+    cfg(max_quantity_per_item=5),
+    ("cuaderno-a4", 3),
+    ("cuaderno-a4", 3)
+)
+assert len(tools.ORDERS) == before
+print("Accumulated quantity above the limit passed")
+
+
 print("All business rules passed.")
 print("Total registered orders:", len(tools.ORDERS))
