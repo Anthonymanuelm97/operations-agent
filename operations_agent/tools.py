@@ -42,6 +42,13 @@ def register_order(config: Settings, customer: str, items: list[dict]) -> str:
         )
         return _error(f"Invalid order: {details}")
 
+    distinct_product_ids = {item.product_id for item in order.items}
+    if len(distinct_product_ids) > config.max_distinct_products:
+        return _error(
+            f"Order exceeds the maximum of {config.max_distinct_products} "
+            "distinct products."
+        )
+
     total = 0.0
     for item in order.items:
         product = CATALOG.get(item.product_id)
@@ -60,6 +67,12 @@ def register_order(config: Settings, customer: str, items: list[dict]) -> str:
         return _error(
             f"Order total {total} is below the minimum of "
             f"{config.minimum_order_amount}."
+        )
+
+    if total > config.maximum_order_amount:
+        return _error(
+            f"Order total {total} exceeds the maximum of "
+            f"{config.maximum_order_amount}."
         )
 
     ORDERS.append(order)
