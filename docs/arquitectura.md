@@ -10,9 +10,10 @@ flowchart LR
     Agent["Agent class"]
     History["Conversation history"]
     SystemPrompt["System prompt module<br/>system_prompt.py"]
-    Groq["Groq language model"]
-    Tools["Tool definitions<br/>TOOLS"]
-    Dispatcher["Tool dispatcher<br/>execute_tool()"]
+    Groq["LLM client<br/>Groq by default; injectable"]
+    ToolDefinitions["Tool definitions<br/>tool_dispatcher.py: TOOLS"]
+    Dispatcher["Tool dispatcher<br/>tool_dispatcher.py: execute_tool()"]
+    BusinessOperations["Business operations<br/>tools.py"]
     Lookup["Product lookup<br/>lookup_product()"]
     Register["Order registration<br/>register_order()"]
     Catalog["Product catalog<br/>CATALOG"]
@@ -31,12 +32,13 @@ flowchart LR
 
     Agent -->|"Appends system, user, assistant, and tool messages"| History
     History -->|"Provides messages"| Groq
-    Tools -->|"Describes available tools"| Groq
+    ToolDefinitions -->|"Describes available tools"| Groq
     Groq -->|"Tool call or text response"| Agent
 
     Agent -->|"Tool call and arguments"| Dispatcher
-    Dispatcher -->|"lookup_product arguments"| Lookup
-    Dispatcher -->|"register_order arguments and Settings"| Register
+    Dispatcher -->|"Delegates business operations"| BusinessOperations
+    BusinessOperations -->|"lookup_product"| Lookup
+    BusinessOperations -->|"register_order and Settings"| Register
     Lookup -->|"Reads product data"| Catalog
     Register -->|"Validates with Pydantic models"| Pydantic
     Pydantic -->|"Validation failure"| PydanticError
@@ -64,9 +66,9 @@ flowchart LR
 
 ## Execution summary
 
-The customer enters a message through the console interface in `main.py`. The interface loads `Settings` and creates an `Agent`. The `Agent` stores the system prompt and the conversation in `conversation_history`, then sends the history and `TOOLS` to the Groq language model.
+The customer enters a message through the console interface in `main.py`. The interface loads `Settings` and creates an `Agent`. The `Agent` stores the system prompt and the conversation in `conversation_history`, then sends the history and `TOOLS` from `tool_dispatcher.py` to the language model. The `Agent` creates a real Groq client by default, or accepts a supplied compatible client through its optional `client` parameter. A fake client can be supplied for testing; no fake-client infrastructure is included in the application.
 
-If Groq decides to call a tool, the `Agent` dispatches the call through `execute_tool()`. Product lookup uses `lookup_product()` and reads `CATALOG`. Order registration uses `register_order()`, validates the request with Pydantic models, checks the configured business rules, and appends accepted orders to `ORDERS`.
+If the language model decides to call a tool, the `Agent` dispatches the call through `execute_tool()` in `tool_dispatcher.py`. The dispatcher validates tool-call arguments and delegates to business operations in `tools.py`. Product lookup uses `lookup_product()` and reads `CATALOG`. Order registration uses `register_order()`, validates the request with Pydantic models, checks the configured business rules, and appends accepted orders to `ORDERS`.
 
 The tool result is appended to the conversation history and returned to Groq. Groq produces the final customer-facing response, which the `Agent` returns to `main.py` and the console.
 
