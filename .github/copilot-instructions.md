@@ -1,3 +1,15 @@
+## Project Context
+
+- Project: operations-agent.
+- Purpose: AI-powered operations agent for Suministros Norte.
+- Language: Python.
+- LLM provider: Groq.
+- Data validation: Pydantic.
+- Dependency and environment management: uv.
+- Testing framework: pytest.
+- Application package: operations_agent/.
+- Automated tests: tests/.
+
 # Copilot Instructions
 
 - Write variables, functions, classes, filenames, comments, docstrings, and documentation in English. Provide concise explanations in Spanish.
@@ -13,3 +25,8 @@
 - Never modify the instructor's `verificar_semana1.py` verification script.
 - Ask for approval before making significant architectural changes or adding new dependencies.
 - When proposing an implementation, briefly explain the reasoning, trade-offs, and how to validate it.
+
+## Testing
+
+- All automated tests must be located in the `tests/` directory.
+- Never call the real Groq API during tests. Use the `FakeClient` provided in `tests/fakes.py`.

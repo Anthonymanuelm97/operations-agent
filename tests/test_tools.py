@@ -32,6 +32,24 @@ def test_valid_order_is_registered(config):
     assert len(tools.ORDERS) == 1
 
 
+def test_order_with_two_different_products_has_correct_total(config):
+    # Arrange
+    items = [
+        {"product_id": "cuaderno-a4", "quantity": 2},
+        {"product_id": "resma-papel", "quantity": 1},
+    ]
+
+    # Act
+    result = json.loads(
+        register_order(config, "Ana", items)
+    )
+
+    # Assert
+    assert result["ok"] is True
+    assert result["total"] == 17.0
+    assert len(tools.ORDERS) == 1
+
+
 def test_order_is_saved(config):
     # Arrange
     items = [
