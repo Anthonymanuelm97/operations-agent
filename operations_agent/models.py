@@ -16,3 +16,6 @@ class OrderItem(BaseModel):
 class Order(BaseModel):
     customer: str = Field(min_length=1, max_length=80)
     items: list[OrderItem] = Field(min_length=1)
+
+class RegisteredOrder(Order):
+    total: float = Field(ge=0)

@@ -4,10 +4,10 @@ from pydantic import ValidationError
 
 from operations_agent.catalog import CATALOG
 from operations_agent.config import Settings
-from operations_agent.models import Order
+from operations_agent.models import Order, RegisteredOrder
 
 
-ORDERS: list[Order] = []
+ORDERS: list[RegisteredOrder] = []
 
 
 def _result(data: dict) -> str:
@@ -81,6 +81,11 @@ def register_order(config: Settings, customer: str, items: list[dict]) -> str:
             f"{config.maximum_order_amount}."
         )
 
-    ORDERS.append(order)
+    registered_order = RegisteredOrder(
+        customer=order.customer,
+        items=order.items,
+        total=total,
+    )
+    ORDERS.append(registered_order)
     return _result({"ok": True, "order": len(ORDERS), "total": total})
 
